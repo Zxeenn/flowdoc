@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @page {
+    size: Letter;
+    margin: 24mm 18mm 22mm 18mm;
+    @top-left { content: "{{ company|css_str }}"; font: 9pt "DejaVu Sans", Helvetica, Arial, sans-serif; color: #64748b; }
+    @top-right { content: "{{ title|css_str }}"; font: 9pt "DejaVu Sans", Helvetica, Arial, sans-serif; color: #64748b; }
+    @bottom-left { content: "{{ footer|css_str }}"; font: 8pt "DejaVu Sans", Helvetica, Arial, sans-serif; color: #64748b; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt "DejaVu Sans", Helvetica, Arial, sans-serif; color: #64748b; }
+  }
+  body { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 10pt; color: #0f172a; line-height: 1.45; box-sizing: border-box; }
+  .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; color: {{ accent }}; font-weight: 700; margin: 0; }
+  h1 { font-size: 20pt; margin: 2pt 0 4pt; padding-bottom: 8pt; border-bottom: 2pt solid {{ accent }}; }
+  .meta { color: #64748b; font-size: 8.5pt; margin-bottom: 14pt; }
+  .field { margin: 0 0 12pt; page-break-inside: avoid; }
+  .label { font-size: 7.5pt; line-height: 1.35; text-transform: uppercase; letter-spacing: .06em; color: #475569; font-weight: 700; margin: 0 0 3pt; overflow-wrap: anywhere; }
+  .value { margin: 0; overflow-wrap: anywhere; }
+  .multiline { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+  table.items { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 3pt; }
+  table.items th:nth-child(1), table.items td:nth-child(1) { width: 52%; }
+  table.items th:nth-child(2), table.items td:nth-child(2) { width: 10%; }
+  table.items th:nth-child(3), table.items td:nth-child(3) { width: 19%; }
+  table.items th:nth-child(4), table.items td:nth-child(4) { width: 19%; }
+  table.items thead { display: table-header-group; }
+  table.items th { background: {{ accent }}; color: #fff; text-align: left; padding: 5pt 6pt; font-size: 8.5pt; }
+  table.items td { padding: 5pt 6pt; border-bottom: .5pt solid #e2e8f0; vertical-align: top; overflow-wrap: anywhere; }
+  table.items tr { page-break-inside: avoid; }
+  .num { text-align: right; white-space: nowrap; }
+  tfoot td { font-weight: 700; border-top: 1.5pt solid #0f172a; border-bottom: none; }
+  .sig { margin-top: 26pt; page-break-inside: avoid; }
+  .sig .line { width: 60%; border-bottom: .75pt solid #0f172a; height: 28pt; }
+</style>
+</head>
+<body>
+  <p class="kicker">{{ template_name }}</p>
+  <h1>{{ title }}</h1>
+  <p class="meta">{% if description %}{{ description }} · {% endif %}Generated {{ generated }}</p>
+
+  {% for r in rows %}
+    {% if r.kind == "items" %}
+      <div class="field">
+        <div class="label">{{ r.label }}</div>
+        <table class="items">
+          <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+          {% for l in r.lines %}
+            <tr><td>{{ l.description }}</td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price }}</td><td class="num">{{ l.amount }}</td></tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="3" class="num">Total</td><td class="num">{{ r.total }}</td></tr></tfoot>
+        </table>
+      </div>
+    {% elif r.kind == "signature" %}
+      <div class="sig"><div class="line"></div><div class="label" style="margin-top:3pt">{{ r.label }}</div></div>
+    {% else %}
+      <div class="field"><div class="label">{{ r.label }}</div><p class="value {{ 'multiline' if r.kind == 'multiline' else '' }}">{{ r.value }}</p></div>
+    {% endif %}
+  {% endfor %}
+</body>
+</html>
